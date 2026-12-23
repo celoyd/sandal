@@ -49,5 +49,14 @@ Another way to think about this is via false color. If you’ve used [EarthExplo
 
 This is good for browsing purposes because it strongly highlights vegetation, creates contrast against water, and cuts through haze. If you want to know _in general terms_ what’s in a Landsat image without image-specific adjustments, this is very effective. It’s also sorta-kinda true color in that things are light or dark roughly in proportion to what we would see, vegetation is green, soil is typically in the red/gray/brown triangle, and so on.
 
-It’s not, however, actually true color. If you ask for true color, what you’ll usually get is the nominal mix from above:
+It’s not, however, actually true color. If you ask for true color, what you’ll usually get is the nominal mix from above (4,3,2):
 
+![OLI 4,3,2 of the Mekong Delta](docs/images/Mekong-nominal.jpeg)
+
+This is less clear in a clinical sense, but far more realistic. We’re getting something closer to the actual color of the vegetation, and the water is showing up in colors it wouldn’t be surprising to see in real river water.
+
+Sandal’s color matrix, then, goes a little further:
+
+![OLI fitted color of the Mekong Delta](docs/images/Mekong-sandal.jpeg)
+
+Now we’ve lost almost any pop from the greens, and the blue-to-violet tropical haze is obvious. But this is, in fact, a better match for [images from space](https://eol.jsc.nasa.gov/Collections/EarthFromSpace/printinfo.pl?PHOTO=STS075-721-47).

@@ -1,6 +1,8 @@
 # Sandal
 A Landsat (OLI) pansharpener 🩴
 
+_As of 2026-12-23, Sandal is in early beta. Basic functionality and constants may change. Report problems or make thoughtful suggestions by opening an issue._
+
 Sandal visualizes imagery from OLI and OLI2, twin sensors on the Landsat 8 and 9 satellites. The data is [free from USGS](https://earthexplorer.usgs.gov/) and cost-of-serving from [various commercial repositories](https://registry.opendata.aws/usgs-landsat/).
 
 Specifically, Sandal:
@@ -20,11 +22,11 @@ There are many worthy goals for something like Sandal: quality of output, readab
 
 ## Pansharpening
 
-Sandal uses a simple high-pass method. We convert multispectral bands to a color image (see below) and high-pass the panchromatic band. The high-pass is multiplicative: it’s (full-res pan band)/(low-res pan band). Then we upsample the low-resolution color image and multiply the high-pass into its [oklab L](https://en.wikipedia.org/wiki/Oklab_color_space). This is much less elaborate than many pansharpening methods, but is very effective for OLI
+Sandal uses a simple high-pass method. We convert multispectral bands to a color image (see below) and high-pass the panchromatic band. The high-pass is multiplicative: it’s (full-res pan band)/(low-res pan band). Then we upsample the low-resolution color image and multiply the high-pass into its [oklab L](https://en.wikipedia.org/wiki/Oklab_color_space). This is much less elaborate than many pansharpening methods, but is very effective for OLI, which is comparatively easy to pansharpen. (This is because of (1) its good spectral coverage and (2) its small spatial resolution gap, which allows even crude upsampling equivalent to work as modest [4:2:0 chroma subsampling](https://en.wikipedia.org/wiki/Chroma_subsampling). There are better and worse ways to do OLI pansharpening, but the floor is pretty high for any halfway sensible method.)
 
 ## Color
 
-The one place where Sandal tries to do something unusual is in its “camera color matrix” – the way the image bands are allocated to visible colors. Most Landsat processing that I have seen (and done) takes what we can call the _nominal_ approach: it puts the OLI red band’s data in the sRGB red channel, green in green, and blue in blue. This is approximately correct, and leads to few severe color distortions. We could sketch this as band loading like this:
+The one place where Sandal tries to do something unusual is in its “camera color matrix” – the way the image bands are allocated to visible colors. Most Landsat processing that I have seen (and done) takes what we can call the _nominal_ approach: it puts the OLI red band’s data in the sRGB red channel, green in green, and blue in blue. This is approximately correct, and leads to few severe color distortions. We could sketch this method as a band loading:
 
 ### Nominal OLI → sRGB color matrix
 
@@ -35,7 +37,7 @@ The one place where Sandal tries to do something unusual is in its “camera col
 | sRGB B |       0.00  |    1.00  |     0.00  |   0.00  |
 | swatch | ![](https://placehold.co/40x20/000000/000000.png) | ![](https://placehold.co/40x20/0000ff/0000ff.png) | ![](https://placehold.co/40x20/00ff00/00ff00.png)  | ![](https://placehold.co/40x20/ff0000/ff0000.png) |
 
-Sandal, however, uses a color matrix acquired by fitting OLI band responses and XYZ color-matching functions to EMIT hyperspectral data. (I have not properly documented this, although the approach is reasonably staightforward. I’m hoping the response to this project guides me on where to focus my documentation efforts and at what technical depth.)
+Sandal, however, uses a color matrix acquired by fitting OLI band responses and XYZ color-matching functions to EMIT hyperspectral data. (I have not properly written this up, although the approach is reasonably straightforward. I’m hoping the response to this project guides me on where to focus my documentation efforts and at what technical depth.)
 
 A statistically better correspondence between sRGB channels and OLI bands is:
 
@@ -46,11 +48,11 @@ A statistically better correspondence between sRGB channels and OLI bands is:
 | sRGB R |       0.20  |   -0.42  |     0.38  |   0.69  |
 | sRGB G |      -0.15  |    0.31  |     0.62  |  -0.06  |
 | sRGB B |       0.60  |    0.20  |    -0.08  |  -0.01  |
-| swatch | ![](https://placehold.co/40x20/7b00ca/7b00ca.png) | ![](https://placehold.co/40x20/00967b/00967b.png) | ![](https://placehold.co/40x20/a4cd00/a4cd00.png)  | ![](https://placehold.co/40x20/d70000/d70000.png) |
+| swatch | ![](https://placehold.co/40x20/7b00ca/7b00ca.png) | ![](https://placehold.co/40x20/00967b/00967b.png) | ![](https://placehold.co/40x20/a4cd00/a4cd00.png) | ![](https://placehold.co/40x20/d70000/d70000.png) |
 
 We are getting visible information from the coastal band, and the blue and green OLI bands are shifted off their same-name primaries: they’d be more precisely called the jade band and the chartreuse band. These primary swatches, however, are only loose suggestions. The actually implied colors are not displayable on standard monitors, because we don’t have a negative sRGB green primary to illuminate to make the coastal band’s color, for example; we have to sort of stare at it and imagine more violet.
 
-Another way of saying this is that the OLI bands give us a color gamut that does not fit in the sRGB gamut. In fact the sRGB gamut doesn’t fit inside it either; for example, our CCM here can never, given any real input spectrum, produce pure sRGB green (#00ff00). While this is not theoretically ideal, the argument in Sandal is that it’s roughly ideal _given the real sensor_ and not a magical hyperspectral sensor that does everything.
+Another way of saying this is that the OLI bands give us a color gamut that does not fit in the sRGB gamut. In fact the sRGB gamut doesn’t fit inside it either; for example, our CCM here can never, given any real input spectrum, produce pure sRGB green (#00ff00). While this is not theoretically ideal, the argument in Sandal is that it’s roughly ideal _given the real sensor_, lacking a magic hyperspectral sensor that does everything.
 
 Another way to think about this is via false color. If you’ve used [EarthExplorer](https://earthexplorer.usgs.gov/) to search for Landsat bundles much, you’ll have seen the [“veggie” band combination](https://www.usgs.gov/media/images/common-landsat-band-combinations). This puts shortwave infrared in the red band, near infrared in green band, and red in blue. That’s sRGB R,G,B = OLI 6,5,4: you can imagine an extended version of the matrices above with 1s where sRGB G intersects OLI near infrared, and so on. It looks like this (Mekong delta, LC09_L1TP_125053_20250228_20250228_02_T1):
 
@@ -70,15 +72,15 @@ Sandal’s color matrix, then, goes a little further:
 
 Now we’ve lost almost any pop from the greens, and the blanket of haze is obvious. But this is, in fact, a better match for [images from space](https://eol.jsc.nasa.gov/Collections/EarthFromSpace/printinfo.pl?PHOTO=STS075-721-47). It’s what the Mekong delta looks like in the dry season: [bits of green, lots of brown, and significant haze](https://www.youtube.com/watch?v=HueYlMFM2xo). Adding extra green by rendering some yellow light as green, thereby making semi-senescent to senescent vegetation look like live vegetation, is pleasing but not accurate!
 
-If you look at photos astronauts take with high-end film and digital cameras, and listen to their descriptions, Earth in general is not bright green from space. Like spring hills seen from a long distance, and for the same reason, rich greens end up muted and subtle. But the information is still there, and processing the image to account for the haze can bring the greens back, closer to the colors we see on the ground. The goal with Sandal is to show something like what you’d see from space, but also, connected to that, to give something that’s more accurate after adjustment.
+If you look at photos astronauts take with high-end film and digital cameras, and listen to their descriptions, Earth in general is not bright green from space. Like spring hills seen from a long distance, and for the same reason, rich greens end up muted and subtle. But the information is still there, and processing the image to account for the haze can bring the greens back, closer to the colors we see on the ground. The goal with Sandal is to show something like what you’d see from space, but also, connected to that, to give something that’s a more accurate starting point for adjustment.
 
-We can understand part of the problem with the nominal method by noticing that the OLI bands are offset toward longer wavelengths than the RGB primaries, roughly rotating them in hue space. 
+If this is having trouble sticking, it’s not your fault. These are tricky concepts that most people have no reason ever to think about. One last approach that might help: notice that the OLI bands are offset toward longer wavelengths than the RGB primaries. This basically rotates them in hue space, around the color wheel.
 
-Here’s an image entitled [_Highway approaching the Snake River near Perry, Washington, in what's called the Palouse, a geographic region encompassing parts of southeastern Washington, and parts of neighboring Oregon and Idaho_](https://www.loc.gov/pictures/collection/highsm/item/2018699078/) from the Library of Congress’s wonderful [Carol M. Highsmith](https://en.wikipedia.org/wiki/Carol_M._Highsmith) collection:
+For example, here’s a photo entitled [_Highway approaching the Snake River near Perry, Washington, in what's called the Palouse, a geographic region encompassing parts of southeastern Washington, and parts of neighboring Oregon and Idaho_](https://www.loc.gov/pictures/collection/highsm/item/2018699078/) from the Library of Congress’s wonderful [Carol M. Highsmith](https://en.wikipedia.org/wiki/Carol_M._Highsmith) collection:
 
 ![An image of a landscape](docs/images/Palouse-shifted.jpeg)
 
-This probably looks like a reasonable image. And it is reasonable. But its colors are slightly rotated in a hue space, moving a small amount of what was really yellow into the green channel and so on. The original looks like this:
+This probably looks like a reasonable image. And it is: there’s nothing severely wrong with it. Some bands of color film, for example, might produce a photo just like this. But its colors are slightly rotated in a hue space, moving a small amount of what was really yellow into the green channel and so on. The original looks like this:
 
 ![An image of a landscape](docs/images/Palouse.jpeg)
 

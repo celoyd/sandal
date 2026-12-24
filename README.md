@@ -165,7 +165,7 @@ A workflow I often use is to browse on EarthExplorer, then use this to actually 
 If your bundle name is, say, `LC08_L1TP_159073_20261222_20261222_02_RT`, do this:
 
 ```
-sandal LC08_L1TP_159073_20261222_20261222_02_RT_B10 test.tiff
+sandal LC08_L1TP_159073_20261222_20261222_02_RT test.tiff
 ```
 
 This should run for roughly a minute, less if you have a fast computer, and give you a a ~250 megapixel image at `test.tiff`.

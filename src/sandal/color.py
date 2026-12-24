@@ -1,9 +1,9 @@
-from typing import Annotated, Literal, Any, Tuple
+from typing import Annotated, Any, Literal
 
 import numpy as np
-from numpy.linalg import inv
 import numpy.typing as npt
 from einops import einsum
+from numpy.linalg import inv
 
 """
 Implementation notes:
@@ -25,11 +25,11 @@ Todo:
 - clipping and gamut mapping
 """
 
-PhysicalNumbers = Annotated[npt.NDArray[np.float32], Tuple[Literal[4], Any, Any]]
-XYZ = Annotated[npt.NDArray[np.float32], Tuple[Literal[3], Any, Any]]
-sRGB = Annotated[npt.NDArray[np.float32], Tuple[Literal[3], Any, Any]]
-DisplayP3 = Annotated[npt.NDArray[np.float32], Tuple[Literal[3], Any, Any]]
-Oklab = Annotated[npt.NDArray[np.float32], Tuple[Literal[3], Any, Any]]
+PhysicalNumbers = Annotated[npt.NDArray[np.float32], tuple[Literal[4], Any, Any]]
+XYZ = Annotated[npt.NDArray[np.float32], tuple[Literal[3], Any, Any]]
+sRGB = Annotated[npt.NDArray[np.float32], tuple[Literal[3], Any, Any]]
+DisplayP3 = Annotated[npt.NDArray[np.float32], tuple[Literal[3], Any, Any]]
+Oklab = Annotated[npt.NDArray[np.float32], tuple[Literal[3], Any, Any]]
 
 
 class ColorConverter:

@@ -1,28 +1,24 @@
-from pathlib import Path
 import concurrent.futures
 import threading
 import warnings
 from os import process_cpu_count
-
-import rasterio
-from rasterio.windows import Window, transform, from_bounds, intersection
-from rasterio.warp import reproject, Resampling
-from rasterio.errors import NotGeoreferencedWarning
-
-import numpy as np
-from tqdm import tqdm
+from pathlib import Path
 
 import click
+import numpy as np
+import rasterio
+from rasterio.errors import NotGeoreferencedWarning
+from rasterio.windows import intersection, transform
+from tqdm import tqdm
 
-from sandal.color import ColorConverter
-from sandal.pansharpening import mhp_fuse
 from sandal.bundle import (
     C2OLI,
+    crop_window_and_pixels,
     half_window,
     pad_window,
-    unpad_window,
-    crop_window_and_pixels,
 )
+from sandal.color import ColorConverter
+
 
 @click.command()
 @click.argument(

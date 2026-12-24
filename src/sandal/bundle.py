@@ -1,10 +1,9 @@
-from pathlib import Path
 import json
-import threading
+from pathlib import Path
 
 import numpy as np
 import rasterio
-from rasterio.windows import Window, subdivide, intersection, WindowError
+from rasterio.windows import Window, intersection, subdivide
 
 
 def zorder(w):

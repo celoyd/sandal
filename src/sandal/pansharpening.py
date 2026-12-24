@@ -1,3 +1,6 @@
+import warnings
+
+import numpy as np
 from rasterio.errors import NotGeoreferencedWarning
 from rasterio.warp import Resampling, reproject
 

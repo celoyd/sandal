@@ -139,9 +139,9 @@ class ColorConverter:
     def _unlinearize_dp3(self, ldp3: DisplayP3) -> DisplayP3:
         """Apply Display P3 gamma: same as sRGB!"""
         return np.where(
-            lsrgb <= 0.0031308,
-            lsrgb * 12.92,
-            1.055 * self._safe_pow(lsrgb, 1 / 2.4) - 0.055,
+            ldp3 <= 0.0031308,
+            ldp3 * 12.92,
+            1.055 * self._safe_pow(ldp3, 1 / 2.4) - 0.055,
         )
 
     def oli_to_xyz(self, pn: PhysicalNumbers) -> XYZ:
@@ -172,8 +172,8 @@ class ColorConverter:
 
     def xyz_to_dp3(self, xyz: XYZ) -> DisplayP3:
         """Standard XYZ to Display P3 (P3[D65])"""
-        lsrgb = einsum(xyz, self.xyz_to_dp3_tx, "xyz h w, rgb xyz -> rgb h w")
-        srgb = self._unlinearize_lsrgb(lsrgb)
+        ldp3 = einsum(xyz, self.xyz_to_dp3_tx, "xyz h w, rgb xyz -> rgb h w")
+        srgb = self._unlinearize_dp3(ldp3)
         return srgb
 
     def srgb_to_xyz(self, srgb: sRGB) -> XYZ:

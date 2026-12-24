@@ -18,6 +18,7 @@ from sandal.bundle import (
     pad_window,
 )
 from sandal.color import ColorConverter
+from sandal.pansharpen import mhp_fuse
 
 
 @click.command()
@@ -157,7 +158,7 @@ def cli(
     if not dst_path.parent.exists():
         raise FileNotFoundError(f"Can’t see {dst_path.parent()}")
     if (not overwrite) and dst_path.exists():
-        raise FileExistsError(f"Will not replace {argv[2]}!")
+        raise FileExistsError(f"Will not replace {dst_path}!")
 
     with rasterio.open(dst_path, "w", **profile) as dst:
         # We give each input bands its own read lock.
@@ -172,7 +173,6 @@ def cli(
             # adapt this to some other delivery format, you might want to calculate
             # the mul window spatially instead of pixel-wise, for example.
             padded_window = pad_window(window, padding)
-            mul_window = half_window(window)
             mul_padded_window = half_window(padded_window)
 
             mul_stack = np.empty((4, mul_padded_window.height, mul_padded_window.width))
@@ -209,7 +209,7 @@ def cli(
                 pan_xf = transform(padded_window, bundle.pan_profile["transform"])
                 mul_xf = transform(mul_padded_window, bundle.mul_profile["transform"])
 
-            fused = fuse(
+            fused = mhp_fuse(
                 pan,
                 pan_xf,
                 oklab,
@@ -263,12 +263,12 @@ def cli(
 
                         block_pixel_count = future.result()
                         prog.update(block_pixel_count)
-        except (KeyboardInterrupt, Exception) as e:
+        except (KeyboardInterrupt, Exception):
             for f in futures:
                 if not f.done():
                     f.cancel()
             tpe.shutdown(wait=False, cancel_futures=True)
-            raise e
+            raise
 
 
 if __name__ == "__main__":

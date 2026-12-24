@@ -80,7 +80,8 @@ class C2OLI:
         self.json: Path = bundle / Path(bundle.stem + "_MTL.json")
         if not self.json.exists():
             raise FileNotFoundError(f"{self.json} is missing")
-        self.metadata = json.load(open(self.json, "r"))["LANDSAT_METADATA_FILE"]
+        with open(self.json, "r") as mtl:
+            self.metadata = json.load(mtl)["LANDSAT_METADATA_FILE"]
 
         self._version_checks()
 
@@ -139,7 +140,7 @@ class C2OLI:
             dn = src.read(1, window=window, boundless=True, fill_value=0)
         return self.dn_to_pn(dn, band)
 
-    def windows(self, side: int) -> Tuple[Window, ...]:
+    def windows(self, side: int) -> tuple[Window, ...]:
         # To get blocks in reading order, this could be simply:
         # return subdivide(self.pan_bounds, side, side)
         # But I happen to

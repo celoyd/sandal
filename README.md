@@ -1,5 +1,5 @@
 # Sandal
-A Landsat (OLI) pansharpener 🩴
+A command-line Landsat (OLI) pansharpener 🩴
 
 _As of 2026-12-23, Sandal is in early beta. Basic functionality and constants may change. Report problems or make thoughtful suggestions by opening an issue._
 
@@ -19,7 +19,9 @@ For installation and quickstart instructions, please see the bottom of this docu
 
 ## Attitude
 
-There are many worthy goals for something like Sandal: quality of output, readability of code, ease of use, and so on. Each of these goals has its own sub-goals and points of controversy. Sandal aims for balance. It’s not the very fastest pansharpener, for example, but it is _moderately_ optimized. Making it much faster would start to add dependencies, rely on GPU hardware, require non-obvious code tricks, and so on. So it’s fast-ish but certainly not as fast as theoretically possible. And as for speed, so for quality of output, _et cetera_.
+There are many worthy goals for something like Sandal: quality of output, readability of code, ease of use, and so on. Each of these goals has its own sub-goals and points of controversy. Sandal aims for balance. It’s not the very fastest pansharpener, for example, but it is _moderately_ optimized. Making it much faster would start to add dependencies, rely on GPU hardware, require non-obvious code tricks, and so on. So it’s fast-ish but certainly not as fast as theoretically possible. And as for speed, so for quality of output, &c.
+
+Sandal is not a full reference implementation with logging, tests, formal verification, complete type hints, and so on. However, it’s oriented toward the idea that people will want to look at how it does things and pull bits they find useful. 
 
 ## Pansharpening
 
@@ -93,5 +95,79 @@ On comparison, the second one is preferable. It’s more accurate. It’s less g
 
 ## Installation
 
+There are many ways to install python packages, sadly. This is my process to make an editable installation on Ubuntu 26. Other ways may also work.
+
+First, get the code:
+
+```sh
+git clone git@github.com:celoyd/sandal.git
+cd sandal
+```
+
+Make and enter a virtual environment:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Install sandal and its dependencies:
+
+```sh
+python3 -m pip install -e .
+```
+
+Once this is done, any time you run `source .venv/bin/activate` in this directory you should have a `sandal` command.
+
 ## Quickstart
 
+Get some data. Sandal is only designed to work on Landsat 8 and 9 Collection 2 Level 1B data. From the caps you can tell these are carefully defined terms, but this is the main processing level out there. Two possible ways are:
+
+### Landsat data from EarthExplorer
+
+Go to [EarthExplorer](https://earthexplorer.usgs.gov/) and sign in (creating an EarthData account if you don’t already have one: it’s free fun).
+
+On the map, drop a pin somewhere.
+
+In the tabs on the left, go to Data Sets. Expand Landsat. Within, expand Landsat Collection 2 Level-1. Select Landsat 8-9 OLI/TIRS C2 L1, like so:
+
+![Screenshot](docs/images/c2l1.png)
+
+Click Results and wait a moment for them to populate. Now on the left you’ll have a lot of little preview images. Find one you like and click Download Options, the one with the green arrow, thus:
+
+![Screenshot](docs/images/download-options.png)
+
+Click Download All Files Now. This will be roughly 1 gigabyte or somewhat more. (You could in theory filter out the non-visible bands but that adds some potentially confusing steps, so let’s just waste a bit of transfer volume.)
+
+Now you have a .tar file which you can expand into a _bundle_, a folder containing many .TIF files and some metadata. Skip to “Applying Sandal” below.
+
+### Landsat data from AWS
+
+If you have an AWS account, it’s convenient to use [the open data repository](https://registry.opendata.aws/usgs-landsat/). It’s requester-pays, meaning you incur some transfer cost once you’re past the free threshold, but for typical bundle sizes it should be about 3¢ a pop. I have this shell alias in my `.zshrc`:
+
+```sh
+c2o () {
+	scene=$1 
+	year=`echo $scene | cut -c 18-21` 
+	pth=`echo $scene | cut -c 11-13` 
+	row=`echo $scene | cut -c 14-16` 
+	prefix='s3://usgs-landsat/collection02/level-1/standard/oli-tirs' 
+	echo $prefix
+	mkdir -p $scene
+	aws s3 sync "$prefix/$year/$pth/$row/$scene/" $scene --request-payer requester
+}
+```
+
+A workflow I often use is to browse on EarthExplorer, then use this to actually get the data. You could also, say, filter the [bulk metadata](https://www.usgs.gov/landsat-missions/bulk-metadata-service) to find the things you need programmatically.
+
+### Applying Sandal
+
+If your bundle name is, say, `LC08_L1TP_159073_20261222_20261222_02_RT`, do this:
+
+```
+sandal LC08_L1TP_159073_20261222_20261222_02_RT_B10 test.tiff
+```
+
+This should run for roughly a minute, less if you have a fast computer, and give you a a ~250 megapixel image at `test.tiff`.
+
+Refer to `sandal --help` for various parameters to adjust concurrency, output brightness, and so on.

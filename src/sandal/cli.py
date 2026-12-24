@@ -18,7 +18,7 @@ from sandal.bundle import (
     pad_window,
 )
 from sandal.color import ColorConverter
-from sandal.pansharpen import mhp_fuse
+from sandal.pansharpening import mhp_fuse
 
 
 @click.command()

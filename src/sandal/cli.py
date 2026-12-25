@@ -156,7 +156,7 @@ def cli(
 
     dst_path = Path(dst_path)
     if not dst_path.parent.exists():
-        raise FileNotFoundError(f"Can’t see {dst_path.parent()}")
+        raise FileNotFoundError(f"Can’t see {dst_path.parent}")
     if (not overwrite) and dst_path.exists():
         raise FileExistsError(f"Will not replace {dst_path}!")
 

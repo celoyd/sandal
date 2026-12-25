@@ -55,6 +55,7 @@ def crop_window_and_pixels(
     cropped = pixels[..., row_start:row_stop, col_start:col_stop]
     return overlap, cropped
 
+
 class C2OLI:
     """Wrap a Collection 2 L1 OLI/OLI2 bundle (folder of images and metadata):
     https://www.usgs.gov/landsat-missions/landsat-collection-2-level-1-data .
@@ -87,16 +88,24 @@ class C2OLI:
 
         self.pan_bounds = Window(
             col_off=0,
-            width=int(self.metadata.find('./PROJECTION_ATTRIBUTES/PANCHROMATIC_SAMPLES').text),
+            width=int(
+                self.metadata.find("./PROJECTION_ATTRIBUTES/PANCHROMATIC_SAMPLES").text
+            ),
             row_off=0,
-            height=int(self.metadata.find("./PROJECTION_ATTRIBUTES/PANCHROMATIC_LINES").text),
+            height=int(
+                self.metadata.find("./PROJECTION_ATTRIBUTES/PANCHROMATIC_LINES").text
+            ),
         )
 
         self.mul_bounds = Window(
             col_off=0,
-            width=int(self.metadata.find("./PROJECTION_ATTRIBUTES/REFLECTIVE_SAMPLES").text),
+            width=int(
+                self.metadata.find("./PROJECTION_ATTRIBUTES/REFLECTIVE_SAMPLES").text
+            ),
             row_off=0,
-            height=int(self.metadata.find("./PROJECTION_ATTRIBUTES/REFLECTIVE_LINES").text),
+            height=int(
+                self.metadata.find("./PROJECTION_ATTRIBUTES/REFLECTIVE_LINES").text
+            ),
         )
 
         with rasterio.open(self.tiff_of_band(8), "r") as src:
@@ -105,13 +114,17 @@ class C2OLI:
             self.mul_profile = src.profile.copy()
 
     def _version_checks(self) -> None:
-        collection_number = self.metadata.find("./PRODUCT_CONTENTS/COLLECTION_NUMBER").text
+        collection_number = self.metadata.find(
+            "./PRODUCT_CONTENTS/COLLECTION_NUMBER"
+        ).text
         if not collection_number == "02":
             raise ValueError(
                 f"Expected collection number 02 but found {collection_number}"
             )
 
-        processing_level = self.metadata.find("./PRODUCT_CONTENTS/PROCESSING_LEVEL").text
+        processing_level = self.metadata.find(
+            "./PRODUCT_CONTENTS/PROCESSING_LEVEL"
+        ).text
         if not processing_level.startswith("L1"):
             raise ValueError(
                 f"Expected processing level L1 but found {processing_level}"
@@ -125,10 +138,14 @@ class C2OLI:
     def dn_to_pn(self, pixels: np.ndarray, band: int) -> np.ndarray:
         nulls = pixels == 0
         mul_scale = float(
-            self.metadata.find(f"./LEVEL1_RADIOMETRIC_RESCALING/RADIANCE_MULT_BAND_{band}").text
+            self.metadata.find(
+                f"./LEVEL1_RADIOMETRIC_RESCALING/RADIANCE_MULT_BAND_{band}"
+            ).text
         )
         add_scale = float(
-            self.metadata.find(f"./LEVEL1_RADIOMETRIC_RESCALING/RADIANCE_ADD_BAND_{band}").text
+            self.metadata.find(
+                f"./LEVEL1_RADIOMETRIC_RESCALING/RADIANCE_ADD_BAND_{band}"
+            ).text
         )
         pn = (pixels.astype(np.float32) * mul_scale) + add_scale
         pn[nulls] = np.nan

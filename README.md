@@ -119,7 +119,7 @@ Install sandal and its dependencies:
 python3 -m pip install -e .
 ```
 
-Once this is done, running `source .venv/bin/activate` in this directory you should have a `sandal` command in that shell session.
+Now you should have a `sandal` command in this shell session. Now that it’s installed, in a new session, you will only have to do the `source .venv/bin/activate` part to get it back.
 
 There are various issues that could come up with python versions, &c, that would not be specific to this package and that I would not the the best person to help with. If you see a way I could make the installation more reliable, however, let me know.
 

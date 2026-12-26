@@ -102,7 +102,7 @@ There are many ways to install python packages, ha ha. This is my process to mak
 First, get the code:
 
 ```sh
-git clone git@github.com:celoyd/sandal.git
+git clone https://github.com/celoyd/sandal.git
 cd sandal
 ```
 

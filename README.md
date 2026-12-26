@@ -15,7 +15,7 @@ Specifically, Sandal:
 
 In sum, it processes a Landsat bundle – the download package for a single scene – into a convenient form for visualization. It does _not_ attempt to apply scene-specific color corrections, atmospheric correction, illumination correction, or other processing; nor does it consider data outside the visible range. Its scope is only turning radiances into colors. (More technically, it works on L1B inputs.) Conceptually, Sandal is a descendant of [Potato](https://github.com/celoyd/potato/), a more elaborate pansharpener for WorldView-2/3 reflectance data.
 
-For installation and quickstart instructions, please see the bottom of this document.
+For installation and quickstart instructions, please see [the bottom of this document](https://github.com/celoyd/sandal#installation).
 
 ## Attitude
 

@@ -1,7 +1,7 @@
 import concurrent.futures
 import threading
 import warnings
-from os import process_cpu_count
+import os
 from pathlib import Path
 
 import click
@@ -19,6 +19,12 @@ from sandal.bundle import (
 )
 from sandal.color import ColorConverter
 from sandal.pansharpening import mhp_fuse
+
+# process_cpu_count() only arrived in 3.13, and either function can return
+# None, so we have to double-backstop here.
+available_cpu_count = getattr(os, "process_cpu_count", os.cpu_count)()
+if available_cpu_count is None:
+    available_cpu_count = 3
 
 
 @click.command()
@@ -99,12 +105,12 @@ from sandal.pansharpening import mhp_fuse
     "-w",
     "--workers",
     type=click.INT,
-    default=max(1, process_cpu_count() - 1),
+    default=max(3, available_cpu_count - 1),
     help=(
         "Number of concurrent workers. Since we do a mix of compute and i/o, it’s "
-        "hard to guess the optimum. Based on the available logical CPU count "
+        "hard to guess the optimum. Based on this machine’s available CPU count "
         "(checked at runtime), here we default to "
-        f"{max(1, process_cpu_count() - 1)}. "
+        f"{max(3, available_cpu_count - 1)}. "
     ),
 )
 @click.option(

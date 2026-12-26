@@ -8,18 +8,12 @@ from numpy.linalg import inv
 """
 Implementation notes:
 
-- We assume D65, XYZ100, and unit-range sRGB whenever it’s in question.
+- We assume D65, XYZ1, and unit-range sRGB whenever it’s in question.
 - We are not particularly careful about numerical precision.
 - We do not heavily optimize.
 - All inputs and outputs are float32.
 - Excessive type annotation is authorized FOR THIS FILE ONLY. Leakage
   will be dealt with harshly; all legal options will be considered.
-
-
-     PhysicalNumbers
-           |
-           v
-Oklab <-> XYZ <-> sRGB
 
 Todo:
 - clipping and gamut mapping
